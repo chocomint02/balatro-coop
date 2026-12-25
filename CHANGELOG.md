@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.13.1
+
+### Fixed
+- **Score**: your partner's points could get lost at the end of a hand, leaving you short on a blind they had beaten.
+- **Bulwark**, **Mirror** chips and the partner bonus of **Union** jokers now really count in your hands (they did nothing).
+- **Chain** compares your hand with your partner's real last hand (it was usually taken as 0), and the team panel shows that hand's score.
+- Scores past the largest number the game can hold no longer drop messages to your partner.
+
 ## 0.13.0
 
 Teaser: https://www.youtube.com/watch?v=5GjqEjpJz3o
