@@ -51,7 +51,7 @@ end
 
 local function best_hand()
 	local rs = G.GAME.round_scores
-	return math.floor(tonumber(rs and rs.hand and rs.hand.amt) or 0)
+	return math.floor(COOP.num(rs and rs.hand and rs.hand.amt) or 0)
 end
 
 -- won: true for a win; a loss after a win (endless) only moves the numbers

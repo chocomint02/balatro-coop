@@ -14,7 +14,6 @@ A co-op mode for [Balatro](https://store.steampowered.com/app/2379780/Balatro/):
 
 - **Shared blind**: hands are played in turns (or simultaneously), scores add up, the requirement is scaled for two.
 - **Play via Steam**: invite any Steam friend, even one who isn't playing: they get the invite in Steam chat and Balatro starts right into your lobby. No lobby code, no server.
-- **Casino in the shop**: slots with joker reels (Blueprint is wild, x100 jackpot) and blackjack with real cards and casino rules, for your shared money.
 - **Shared shop, money and vouchers**: you shop together and leave together; vouchers are shared (and 30% more expensive).
 - **Shared deck** (option): 104 cards for the two of you; card changes (tarots, seals, editions) are seen by both.
 - **See your partner**: their hand and jokers above yours (with their jokers' real values), and their chips x mult counting up live in your HUD.

@@ -18,6 +18,20 @@ COOP.truncate = function(s, max)
 	return table.concat(chars, '', 1, max - 3) .. '...'
 end
 
+-- A plain Lua number, or nil if v isn't one. Big-number mods (Amulet, Talisman)
+-- keep scores, mult and money in their own type; messages carry plain numbers.
+function COOP.num(v)
+	local t = type(v)
+	if t == 'number' then
+		return v
+	elseif t == 'string' then
+		return tonumber(v)
+	elseif t ~= 'nil' and type(to_number) == 'function' then
+		local ok, n = pcall(to_number, v)
+		return ok and type(n) == 'number' and n or nil
+	end
+end
+
 -- Split text into lines of at most max characters, at spaces (UI text
 -- doesn't wrap by itself).
 function COOP.wrap(s, max)
@@ -69,9 +83,9 @@ load('net/steam_lobby.lua')
 load('net/dev.lua')
 load('ui/pages.lua')
 load('ui/partner_view.lua')
+load('ui/stage.lua')
 load('ui/chat.lua')
 load('ui/social.lua')
-load('ui/casino.lua')
 load('ui/status.lua')
 load('ui/menus.lua')
 load('ui/autopilot.lua')
@@ -410,6 +424,11 @@ function COOP.finite(n)
 end
 
 function COOP.send(name, params)
+	for key, t in pairs(MESSAGES[name] or {}) do
+		if t == NUM and type(params[key]) ~= 'number' then
+			params[key] = COOP.num(params[key])
+		end
+	end
 	if not valid(name, params) then
 		sendWarnMessage('dropping invalid message ' .. tostring(name), COOP.id)
 		return
@@ -452,7 +471,8 @@ function COOP.flush(dt)
 	if COOP.TEST then
 		for _, msg in ipairs(COOP.outbox) do
 			if not MIRROR_SKIP[msg.n] then
-				COOP.test_pending[#COOP.test_pending + 1] = { name = msg.n, params = msg.p }
+				-- at: the mirror's hand is replayed at the pace we played ours (ui/stage.lua)
+				COOP.test_pending[#COOP.test_pending + 1] = { name = msg.n, params = msg.p, at = G.TIMERS.REAL }
 			end
 		end
 		COOP.outbox = {}
@@ -512,16 +532,23 @@ function COOP.receive_msgs(msgs)
 	end
 end
 
+function COOP.deliver(msg)
+	local ok, err = pcall(HANDLERS[msg.name], msg.params)
+	if not ok then
+		sendWarnMessage('handler ' .. msg.name .. ' failed: ' .. tostring(err), COOP.id)
+	end
+end
+
 local function drain_inbox()
 	if not COOP.is_active() then
 		return
 	end
+	COOP.STAGE.update()
 	local inbox = COOP.inbox
 	COOP.inbox = {}
 	for _, msg in ipairs(inbox) do
-		local ok, err = pcall(HANDLERS[msg.name], msg.params)
-		if not ok then
-			sendWarnMessage('handler ' .. msg.name .. ' failed: ' .. tostring(err), COOP.id)
+		if not COOP.STAGE.hold(msg) then
+			COOP.deliver(msg)
 		end
 	end
 end
@@ -575,6 +602,7 @@ local function start_pending_run()
 	COOP.FLOW.reset()
 	COOP.SHOP.reset()
 	COOP.PV.reset()
+	COOP.STAGE.clear()
 	COOP.TAROT.queue = {}
 	COOP.DECK.reset()
 	COOP.SYN.reset()
@@ -617,6 +645,7 @@ G.FUNCS.start_run = function(...)
 		COOP.STATUS.remove()
 		COOP.TEAM.reset()
 		COOP.inbox = {}
+		COOP.STAGE.clear()
 	end
 	return start_run_ref(...)
 end
@@ -636,6 +665,7 @@ G.FUNCS.go_to_menu = function(...)
 	end
 	COOP.inbox = {}
 	COOP.outbox = {}
+	COOP.STAGE.clear()
 	COOP.PV.remove()
 	COOP.STATUS.remove()
 	COOP.TEAM.reset()
@@ -688,7 +718,6 @@ local function install()
 		step('shop', COOP.SHOP.update)
 		step('partner view', COOP.PV.update, dt)
 		step('partner tarot', COOP.TAROT.update)
-		step('casino', COOP.CASINO.update)
 		step('history', COOP.HISTORY.update)
 		step('shared consumables', COOP.CONS.update, dt)
 		step('shared deck', COOP.DECK.update, dt)

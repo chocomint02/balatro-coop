@@ -11,8 +11,8 @@
 --               next to "Buy": the same, as "how about this?".
 --               Shop cards, team jokers, consumables, your jokers and hand
 --               (the partner sees them in their partner view) and theirs.
---   Activity    "Partner: in the casino" in the team panel, only while you
---               two are in different places (shop, casino, pack, blind...).
+--   Activity    "Partner: in the shop" in the team panel, only while you
+--               two are in different places (shop, pack, blind...).
 --
 -- Bubbles go away by themselves; nothing stays on screen.
 
@@ -342,9 +342,6 @@ local PACK_STATES = { 'TAROT_PACK', 'PLANET_PACK', 'SPECTRAL_PACK', 'STANDARD_PA
 
 local function activity()
 	local S = G.STATES
-	if COOP.CASINO and COOP.CASINO.scene then
-		return 'casino'
-	end
 	for _, name in ipairs(PACK_STATES) do
 		if S[name] and G.STATE == S[name] then
 			return 'pack'

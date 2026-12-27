@@ -84,7 +84,8 @@ end
 -- tables only, number keys as '@<n>' (JSON objects can't mix key types).
 local function plain(v, depth)
 	local t = type(v)
-	if t == 'number' then
+	if t ~= 'string' and COOP.num(v) then
+		v = COOP.num(v)
 		return (v == v and v ~= math.huge and v ~= -math.huge) and v or nil
 	elseif t == 'string' or t == 'boolean' then
 		return v
@@ -196,8 +197,14 @@ local function colour_name(c)
 end
 
 function PV.capture_step(card, eval_type, amt, extra)
-	if not card or not card.sort_id or type(amt) ~= 'number' and amt ~= nil then
+	if not card or not card.sort_id then
 		return
+	end
+	if type(amt) ~= 'nil' then
+		amt = COOP.num(amt)
+		if not amt then
+			return
+		end
 	end
 	local where
 	if card.area == G.play then
@@ -657,11 +664,11 @@ function PV.stream_live(dt)
 	local live = {
 		name = tostring(h.handname or ''),
 		-- 0 once the HUD cleared it (the total shows): as the HUD shows it
-		level = played and (h.hand_level or '') ~= '' and tonumber(played.level) or 0,
-		chips = tonumber(h.chips) or 0,
-		mult = tonumber(h.mult) or 0,
+		level = played and (h.hand_level or '') ~= '' and COOP.num(played.level) or 0,
+		chips = COOP.num(h.chips) or 0,
+		mult = COOP.num(h.mult) or 0,
 		-- the hand's total, shown in place of the hand name once it's counted
-		total = tonumber(h.chip_total) or 0,
+		total = COOP.num(h.chip_total) or 0,
 	}
 	local sig = live.name .. '|' .. live.level .. '|' .. live.chips .. '|' .. live.mult .. '|' .. live.total
 	if sig ~= PV.live_last then
@@ -822,6 +829,7 @@ end
 
 -- Unstick: forget a partner hand that never finished on our board.
 function PV.clear_stuck_play()
+	COOP.STAGE.flush() -- hands still waiting to be shown: only their score
 	PV.play_pending = false
 	if PV.play_area then
 		for i = #PV.play_area.cards, 1, -1 do
@@ -830,9 +838,9 @@ function PV.clear_stuck_play()
 	end
 end
 
--- True while the partner's played hand is on our board. Gives up after 15s
+-- True while the partner's played hand is on our board. Gives up after 30s
 -- (a lost score report must not leave their cards there, blocking our turn).
-function PV.partner_playing()
+function PV.on_board()
 	local on_board = PV.play_area and PV.play_area.cards and #PV.play_area.cards > 0
 	if not PV.play_pending and not on_board then
 		return false
@@ -847,6 +855,11 @@ function PV.partner_playing()
 		return false
 	end
 	return true
+end
+
+-- Their hand is on our board or waiting for its turn there (ui/stage.lua).
+function PV.partner_playing()
+	return PV.on_board() or COOP.STAGE.has_hand()
 end
 
 function PV.install_hooks()
@@ -896,6 +909,7 @@ function PV.install_hooks()
 				return a.T.x < b.T.x
 			end)
 			COOP.send('play', { cards = PV.encode_cards(cards) })
+			COOP.STAGE.own_hand_started()
 		end
 		return play_ref(e)
 	end
