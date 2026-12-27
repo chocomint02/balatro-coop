@@ -269,7 +269,7 @@ end
 -- Commands from a file in Balatro's save folder, for driving a window
 -- without its keyboard (staging the site's clips): coop_dev_cmd_host.txt /
 -- coop_dev_cmd_guest.txt, one per line: fx, bot, pause, play, give <key>,
--- enhance <key>, seal <key>, money <n>, casino, wheel <0-7>, ping <level>,
+-- enhance <key>, seal <key>, money <n>, wheel <0-7>, ping <level>,
 -- score <share>, win <margin>, ghost <joker>, burn, lategame, stopat
 -- shop|hand, start, func <G.FUNCS name>, hl <i,j>, hlj <i>, use <i>,
 -- boss <key>, clearjokers.
@@ -371,8 +371,6 @@ local function commands()
 				for i = 1, math.min(tonumber(a) or 3, #G.hand.cards) do
 					G.hand.cards[i]:flip()
 				end
-			elseif cmd == 'casino' then
-				G.FUNCS.coop_casino_open()
 			elseif cmd == 'wheel' then
 				local i = tonumber(a) or 0
 				COOP.send('wheel', { i = i })
