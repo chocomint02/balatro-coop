@@ -829,6 +829,7 @@ end
 
 -- Unstick: forget a partner hand that never finished on our board.
 function PV.clear_stuck_play()
+	COOP.STAGE.flush() -- hands still waiting to be shown: only their score
 	PV.play_pending = false
 	if PV.play_area then
 		for i = #PV.play_area.cards, 1, -1 do
@@ -837,9 +838,9 @@ function PV.clear_stuck_play()
 	end
 end
 
--- True while the partner's played hand is on our board. Gives up after 15s
+-- True while the partner's played hand is on our board. Gives up after 30s
 -- (a lost score report must not leave their cards there, blocking our turn).
-function PV.partner_playing()
+function PV.on_board()
 	local on_board = PV.play_area and PV.play_area.cards and #PV.play_area.cards > 0
 	if not PV.play_pending and not on_board then
 		return false
@@ -854,6 +855,11 @@ function PV.partner_playing()
 		return false
 	end
 	return true
+end
+
+-- Their hand is on our board or waiting for its turn there (ui/stage.lua).
+function PV.partner_playing()
+	return PV.on_board() or COOP.STAGE.has_hand()
 end
 
 function PV.install_hooks()
@@ -903,6 +909,7 @@ function PV.install_hooks()
 				return a.T.x < b.T.x
 			end)
 			COOP.send('play', { cards = PV.encode_cards(cards) })
+			COOP.STAGE.own_hand_started()
 		end
 		return play_ref(e)
 	end
