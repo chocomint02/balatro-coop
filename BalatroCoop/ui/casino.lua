@@ -114,12 +114,12 @@ CS.bet = 2
 -- what may be bet: the money plus how far the run may go into debt (Credit
 -- Card lets it go to -$20, like it does for the shop)
 local function dollars()
-	local d = tonumber(G.GAME and G.GAME.dollars) or 0
-	return d - math.min(0, tonumber(G.GAME and G.GAME.bankrupt_at) or 0)
+	local d = COOP.num(G.GAME and G.GAME.dollars) or 0
+	return d - math.min(0, COOP.num(G.GAME and G.GAME.bankrupt_at) or 0)
 end
 
 local function cash()
-	return tonumber(G.GAME and G.GAME.dollars) or 0
+	return COOP.num(G.GAME and G.GAME.dollars) or 0
 end
 
 local function name_of(key)

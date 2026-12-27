@@ -342,9 +342,10 @@ function TM.install_hooks()
 	-- non-zero value is the hand's final Mult.
 	local hand_text_ref = update_hand_text
 	function update_hand_text(config, vals)
-		if COOP.is_active() and not COOP.PV.replaying and vals and type(vals.mult) == 'number' and vals.mult ~= 0
+		local mult = vals and COOP.num(vals.mult)
+		if COOP.is_active() and not COOP.PV.replaying and mult and mult ~= 0
 			and G.STATE == G.STATES.HAND_PLAYED then
-			TM.my_mult = vals.mult
+			TM.my_mult = mult
 		end
 		COOP.PV.capture_hand_text(config, vals)
 		return hand_text_ref(config, vals)

@@ -49,7 +49,7 @@ function DK.look_of(card)
 		card.config.center.key,
 		card.edition and card.edition.key or '',
 		card.seal or '',
-		tostring(card.ability.perma_bonus or 0),
+		tostring(COOP.num(card.ability.perma_bonus) or 0),
 	}, '|')
 end
 

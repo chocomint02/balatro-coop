@@ -18,6 +18,20 @@ COOP.truncate = function(s, max)
 	return table.concat(chars, '', 1, max - 3) .. '...'
 end
 
+-- A plain Lua number, or nil if v isn't one. Big-number mods (Amulet, Talisman)
+-- keep scores, mult and money in their own type; messages carry plain numbers.
+function COOP.num(v)
+	local t = type(v)
+	if t == 'number' then
+		return v
+	elseif t == 'string' then
+		return tonumber(v)
+	elseif t ~= 'nil' and type(to_number) == 'function' then
+		local ok, n = pcall(to_number, v)
+		return ok and type(n) == 'number' and n or nil
+	end
+end
+
 -- Split text into lines of at most max characters, at spaces (UI text
 -- doesn't wrap by itself).
 function COOP.wrap(s, max)
@@ -410,6 +424,11 @@ function COOP.finite(n)
 end
 
 function COOP.send(name, params)
+	for key, t in pairs(MESSAGES[name] or {}) do
+		if t == NUM and type(params[key]) ~= 'number' then
+			params[key] = COOP.num(params[key])
+		end
+	end
 	if not valid(name, params) then
 		sendWarnMessage('dropping invalid message ' .. tostring(name), COOP.id)
 		return

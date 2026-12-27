@@ -84,7 +84,8 @@ end
 -- tables only, number keys as '@<n>' (JSON objects can't mix key types).
 local function plain(v, depth)
 	local t = type(v)
-	if t == 'number' then
+	if t ~= 'string' and COOP.num(v) then
+		v = COOP.num(v)
 		return (v == v and v ~= math.huge and v ~= -math.huge) and v or nil
 	elseif t == 'string' or t == 'boolean' then
 		return v
@@ -196,8 +197,14 @@ local function colour_name(c)
 end
 
 function PV.capture_step(card, eval_type, amt, extra)
-	if not card or not card.sort_id or type(amt) ~= 'number' and amt ~= nil then
+	if not card or not card.sort_id then
 		return
+	end
+	if type(amt) ~= 'nil' then
+		amt = COOP.num(amt)
+		if not amt then
+			return
+		end
 	end
 	local where
 	if card.area == G.play then
@@ -657,11 +664,11 @@ function PV.stream_live(dt)
 	local live = {
 		name = tostring(h.handname or ''),
 		-- 0 once the HUD cleared it (the total shows): as the HUD shows it
-		level = played and (h.hand_level or '') ~= '' and tonumber(played.level) or 0,
-		chips = tonumber(h.chips) or 0,
-		mult = tonumber(h.mult) or 0,
+		level = played and (h.hand_level or '') ~= '' and COOP.num(played.level) or 0,
+		chips = COOP.num(h.chips) or 0,
+		mult = COOP.num(h.mult) or 0,
 		-- the hand's total, shown in place of the hand name once it's counted
-		total = tonumber(h.chip_total) or 0,
+		total = COOP.num(h.chip_total) or 0,
 	}
 	local sig = live.name .. '|' .. live.level .. '|' .. live.chips .. '|' .. live.mult .. '|' .. live.total
 	if sig ~= PV.live_last then

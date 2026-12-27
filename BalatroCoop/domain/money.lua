@@ -45,7 +45,7 @@ function M.install_hooks()
 
 	local ease_dollars_ref = ease_dollars
 	function ease_dollars(mod, instant)
-		if COOP.is_active() and not applying_remote and type(mod) == 'number' and mod ~= 0 then
+		if COOP.is_active() and not applying_remote and (COOP.num(mod) or 0) ~= 0 then
 			COOP.send('money', { amount = mod })
 		end
 		return ease_dollars_ref(mod, instant)
